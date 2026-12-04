@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Osobní kalkulačka úspor a přivýdělků 2027</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Linear & Modern Fintech Aesthetic)
+       ========================================================================== */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-input: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      /* Akcentní barvy: Smaragdová pro úspory, Indigová pro příjmy */
+      --emerald-50: #ECFDF5;
+      --emerald-100: #D1FAE5;
+      --emerald-500: #10B981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+
+      --indigo-50: #EEF2FF;
+      --indigo-100: #E0E7FF;
+      --indigo-500: #6366F1;
+      --indigo-600: #4F46E5;
+      --indigo-700: #4338CA;
+
+      --amber-50: #FFFBEB;
+      --amber-200: #FDE68A;
+      --amber-600: #D97706;
+      --amber-700: #B45309;
+
+      --rose-50: #FFF1F2;
+      --rose-200: #FECDD3;
+      --rose-600: #E11D48;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       LAYOUT & CONTAINER
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 32px 24px 80px;
+      }
+    }
+
+    /* ==========================================================================
+       HEADER & SCENARIO BAR
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .app-header {
+        padding: 24px 28px;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 860px) {
+      .header-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .status-badge.is-modified {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border-color: var(--amber-200);
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+      .app-title {
+        font-size: 26px;
+      }
+    }
+
+    .header-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tlačítka */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      min-height: 38px;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      background: #E2E8F0;
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .btn-primary:hover {
+      background: #1E293B;
+      border-color: #1E293B;
+    }
+
+    .btn-danger-subtle {
+      color: var(--rose-600);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-danger-subtle:hover {
+      background: var(--rose-50);
+      border-color: var(--rose-200);
+    }
+
+    .btn-amber-subtle {
+      color: var(--amber-700);
+      background: var(--amber-50);
+      border-color: var(--amber-200);
+    }
+
+    .btn-amber-subtle:hover {
+      background: #FEF3C7;
+    }
+
+    /* Přepínač scénářů */
+    .scenario-bar {
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 860px) {
+      .scenario-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .segmented-control {
+        width: auto;
+        min-width: 460px;
+      }
+    }
+
+    .scenario-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    }
+
+    .scenario-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .scenario-btn-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scenario-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .scenario-btn[data-scenario="pessimistic"].active .scenario-dot {
+      background: #64748B;
+    }
+
+    .scenario-btn[data-scenario="optimistic"].active .scenario-dot {
+      background: var(--emerald-500);
+    }
+
+    .scenario-btn-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .scenario-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       STICKY COMPACT SUMMARY BAR
+       ========================================================================== */
+    .sticky-summary {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 16px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .sticky-summary {
+        grid-template-columns: repeat(4, 1fr) auto;
+        padding: 12px 20px;
+      }
+    }
+
+    .sticky-metric {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sticky-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .sticky-value {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 640px) {
+      .sticky-value {
+        font-size: 17px;
+      }
+    }
+
+    .sticky-value.savings { color: var(--emerald-700); }
+    .sticky-value.income { color: var(--indigo-700); }
+    .sticky-value.invest { color: var(--amber-700); }
+
+    .sticky-jump {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+
+    .sticky-jump:hover {
+      background: #E2E8F0;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 768px) {
+      .sticky-jump {
+        grid-column: auto;
+      }
+    }
+
+    /* ==========================================================================
+       SECTIONS & CARDS GRID
+       ========================================================================== */
+    .section-block {
+      margin-bottom: 36px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .section-header {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      width: fit-content;
+      margin-bottom: 4px;
+    }
+
+    .section-badge.savings {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+    }
+
+    .section-badge.income {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border: 1px solid var(--indigo-100);
+    }
+
+    .section-badge.invest {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border: 1px solid var(--amber-200);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .section-subtotal {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-subtotal strong {
+      font-size: 16px;
+      margin-left: 4px;
+    }
+
+    .section-subtotal.savings strong { color: var(--emerald-700); }
+    .section-subtotal.income strong { color: var(--indigo-700); }
+    .section-subtotal.invest strong { color: var(--amber-700); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Karta položky */
+    .item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .item-card.commute-wrapper {
+      grid-column: 1 / -1;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFCFF 100%);
+      border-color: #CBD5E1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .card-code.savings {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+    }
+
+    .card-code.income {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border: 1px solid var(--indigo-100);
+    }
+
+    .card-code.invest {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border: 1px solid var(--amber-200);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .card-result-box {
+      text-align: right;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      min-width: 118px;
+    }
+
+    .card-result-box.savings {
+      background: var(--emerald-50);
+      border-color: var(--emerald-100);
+    }
+
+    .card-result-box.income {
+      background: var(--indigo-50);
+      border-color: var(--indigo-100);
+    }
+
+    .card-result-box.invest {
+      background: var(--amber-50);
+      border-color: var(--amber-200);
+    }
+
+    .card-result-box.negative {
+      background: var(--rose-50);
+      border-color: var(--rose-200);
+    }
+
+    .card-result-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .card-result-value {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      margin-top: 1px;
+    }
+
+    .card-result-box.savings .card-result-value { color: var(--emerald-700); }
+    .card-result-box.income .card-result-value { color: var(--indigo-700); }
+    .card-result-box.invest .card-result-value { color: var(--amber-700); }
+    .card-result-box.negative .card-result-value { color: var(--rose-600); }
+
+    /* Formulářové vstupy */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .inputs-grid.cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .inputs-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .inputs-grid.cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Range slider pro investiční horizont */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--border-subtle);
+      border-radius: var(--radius-pill);
+      outline: none;
+      margin-top: 6px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--amber-600);
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--amber-600);
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Projekce složeného úročení v sekci I */
+    .invest-projection-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .invest-stats-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .invest-stats-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .invest-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .invest-stat-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .invest-stat-val {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      color: var(--text-primary);
+    }
+
+    .invest-stat-val.interest {
+      color: var(--amber-700);
+    }
+
+    .invest-stacked-bar {
+      width: 100%;
+      height: 14px;
+      background: #E2E8F0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .invest-seg-principal {
+      background: #64748B;
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .invest-seg-interest {
+      background: var(--amber-600);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input[type="number"] {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      min-height: 40px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrap.has-unit input[type="number"] {
+      padding-right: 48px;
+    }
+
+    .input-wrap input[type="number"]:focus {
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .card-formula-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       COMMUTE GROUP (C. KOLO + D. HOME OFFICE + ANTI-DUPLICATE PROTECTION)
+       ========================================================================== */
+    .commute-shared-bar {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .commute-shared-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .commute-shared-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .days-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .days-meter.is-full {
+      background: var(--emerald-50);
+      border-color: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .days-meter.is-clamped {
+      background: var(--amber-50);
+      border-color: var(--amber-200);
+      color: var(--amber-700);
+    }
+
+    .commute-subcards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .commute-subcards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .subcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .alert-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      color: var(--amber-700);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       DASHBOARD & CHARTS
+       ========================================================================== */
+    .dashboard-section {
+      margin-top: 44px;
+      padding-top: 32px;
+      border-top: 2px solid var(--border-subtle);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.highlight {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-card.highlight .kpi-label {
+      color: #94A3B8;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-value {
+        font-size: 26px;
+      }
+    }
+
+    .kpi-card.savings .kpi-value { color: var(--emerald-600); }
+    .kpi-card.income .kpi-value { color: var(--indigo-600); }
+    .kpi-card.invest .kpi-value { color: var(--amber-600); }
+    .kpi-card.highlight .kpi-value { color: #FFFFFF; }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .kpi-card.highlight .kpi-sub {
+      color: #CBD5E1;
+    }
+
+    /* Dashboard Grid: Graf zdrojů + Srovnání scénářů + TOP 3 */
+    .dashboard-panels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 920px) {
+      .dashboard-panels {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    .legend-dot.savings { background: var(--emerald-500); }
+    .legend-dot.income { background: var(--indigo-500); }
+    .legend-dot.invest { background: var(--amber-600); }
+
+    /* Horizontální pruhový graf */
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-row-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .bar-row-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-row-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .bar-row-tag.savings {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+
+    .bar-row-tag.income {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+    }
+
+    .bar-row-tag.invest {
+      background: var(--amber-50);
+      color: var(--amber-700);
+    }
+
+    .bar-row-values {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .bar-row-pct {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.savings { background: var(--emerald-500); }
+    .bar-fill.income { background: var(--indigo-500); }
+    .bar-fill.invest { background: var(--amber-600); }
+    .bar-fill.negative { background: var(--rose-600); }
+
+    /* Pravý sloupec dashboardu: TOP 3 + Srovnání scénářů */
+    .right-panels-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .top3-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top3-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .top3-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .top3-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .top3-item:first-child .top3-rank {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+
+    .top3-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top3-amount {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Srovnání scénářů */
+    .comparison-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .comp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .comp-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .comp-stacked-track {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .comp-seg-savings {
+      background: var(--emerald-500);
+      height: 100%;
+    }
+
+    .comp-seg-income {
+      background: var(--indigo-500);
+      height: 100%;
+    }
+
+    .comp-seg-invest {
+      background: var(--amber-600);
+      height: 100%;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comp-table th:first-child,
+    .comp-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .comp-table tr:last-child td {
+      border-bottom: none;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding-top: 10px;
+    }
+
+    .diff-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+
+    /* Toast notifikace (místo alert/confirm) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 40px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Vlastní potvrzovací lišta pro reset */
+    .confirm-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--rose-50);
+      border: 1px solid var(--rose-200);
+      border-radius: var(--radius-md);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--rose-600);
+      font-weight: 600;
+    }
+
+    .confirm-bar.visible {
+      display: flex;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .footer-note {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       PRINT STYLES (@media print pro čistý PDF report)
+       ========================================================================== */
+    @media print {
+      body {
+        background: #FFFFFF;
+        font-size: 12px;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .sticky-summary,
+      .header-actions,
+      .scenario-meta,
+      .sticky-jump,
+      .confirm-bar,
+      .toast,
+      .footer-note {
+        display: none !important;
+      }
+
+      .app-header,
+      .item-card,
+      .kpi-card,
+      .panel-card,
+      .subcard {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      .scenario-btn:not(.active) {
+        display: none;
+      }
+
+      .segmented-control {
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+
+      .input-wrap input[type="number"] {
+        border: 1px solid #CBD5E1;
+        padding: 4px 8px;
+        min-height: auto;
+      }
+
+      .kpi-card.highlight {
+        background: #F1F5F9 !important;
+        color: #0F172A !important;
+        border: 2px solid #0F172A !important;
+      }
+
+      .kpi-card.highlight .kpi-label,
+      .kpi-card.highlight .kpi-value,
+      .kpi-card.highlight .kpi-sub {
+        color: #0F172A !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- =====================================================================
+         1. HLAVIČKA A OVLÁDACÍ LIŠTA SCÉNÁŘŮ
+         ===================================================================== -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="title-group">
+          <div class="eyebrow">
+            <span>Osobní finanční plán • Rok 2027</span>
+            <span id="scenarioStatusBadge" class="status-badge">Výchozí hodnoty</span>
+          </div>
+          <h1 class="app-title">Osobní kalkulačka úspor a přivýdělků 2027</h1>
+          <p class="header-subtitle">Plánování skutečných ročních úspor z návyků a vedlejších příjmů s okamžitým přepočtem.</p>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btnPrint" class="btn btn-primary" title="Vytisknout přehled nebo uložit jako PDF">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Tisk / Uložit jako PDF
+          </button>
+          <button type="button" id="btnAskResetAll" class="btn btn-danger-subtle" title="Smazat uložená data a obnovit výchozí nastavení">
+            Resetovat vše
+          </button>
+        </div>
+      </div>
+
+      <!-- Potvrzovací lišta pro kompletní reset (bez použití window.confirm) -->
+      <div id="resetConfirmBar" class="confirm-bar" role="alert">
+        <span>Opravdu chcete obnovit výchozí hodnoty obou scénářů a vymazat uložená data?</span>
+        <div class="confirm-actions">
+          <button type="button" id="btnConfirmResetAll" class="btn btn-danger-subtle" style="background:#FFF; border-color:#FDA4AF;">Ano, resetovat</button>
+          <button type="button" id="btnCancelResetAll" class="btn">Zrušit</button>
+        </div>
+      </div>
+
+      <!-- Přepínač scénářů -->
+      <div class="scenario-bar">
+        <div class="segmented-control" role="tablist" aria-label="Výběr scénáře">
+          <button type="button" class="scenario-btn active" data-scenario="pessimistic" role="tab" aria-selected="true">
+            <span class="scenario-btn-title"><span class="scenario-dot"></span>Pesimistický scénář</span>
+            <span class="scenario-btn-desc">Opatrné odhady, nižší aktivita, minimální přivýdělek</span>
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="optimistic" role="tab" aria-selected="false">
+            <span class="scenario-btn-title"><span class="scenario-dot"></span>Optimistický scénář</span>
+            <span class="scenario-btn-desc">Vyšší aktivita, pravidelnost a aktivní vedlejší příjmy</span>
+          </button>
+        </div>
+
+        <div class="scenario-meta">
+          <button type="button" id="btnRestoreScenarioDefaults" class="btn btn-amber-subtle" style="display: none;">
+            Obnovit výchozí hodnoty scénáře
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         KOMPAKTNÍ STICKY PŘEHLED PŘI POSOUVÁNÍ
+         ===================================================================== -->
+    <div class="sticky-summary" aria-label="Rychlý souhrn">
+      <div class="sticky-metric">
+        <span class="sticky-label">Celkem ušetřeno</span>
+        <span id="stickySavings" class="sticky-value savings">0 Kč</span>
+      </div>
+      <div class="sticky-metric">
+        <span class="sticky-label">Celkem vyděláno</span>
+        <span id="stickyIncome" class="sticky-value income">0 Kč</span>
+      </div>
+      <div class="sticky-metric">
+        <span class="sticky-label">Úroky 2027</span>
+        <span id="stickyInvest" class="sticky-value invest">0 Kč</span>
+      </div>
+      <div class="sticky-metric">
+        <span class="sticky-label">Celkový přínos 2027</span>
+        <span id="stickyTotal" class="sticky-value">0 Kč</span>
+      </div>
+      <a href="#dashboard" class="sticky-jump">Přejít na souhrn ↓</a>
+    </div>
+
+    <!-- =====================================================================
+         SEKCE 1: SKUTEČNÉ FINANČNÍ ÚSPORY (Položky A – F)
+         ===================================================================== -->
+    <section class="section-block" aria-labelledby="sec1-heading">
+      <div class="section-header">
+        <div>
+          <span class="section-badge savings">Sekce 1 • Optimalizace výdajů</span>
+          <h2 id="sec1-heading" class="section-title">Skutečné finanční úspory</h2>
+          <p class="section-subtitle">Peníze, které zůstanou na účtu díky změně návyků, omezení zbytečností a chytřejším nákupům.</p>
+        </div>
+        <div class="section-subtotal savings">
+          Mezisoučet úspor: <strong id="sectionSavingsTotal">0 Kč</strong>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <!-- A. Vaření obědů -->
+        <article class="item-card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title-row">
+                  <span class="card-code savings">A</span>
+                  <h3 class="card-title">Vaření obědů</h3>
+                </div>
+                <p class="card-desc">Domácí příprava obědů do krabičky místo stravování v restauracích. Jeden oběd týdně ušetří přibližně 7 000 Kč ročně.</p>
+              </div>
+              <div class="card-result-box savings">
+                <span class="card-result-label">Roční úspora</span>
+                <span id="resA" class="card-result-value">0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="inputs-grid cols-2">
+              <div class="field">
+                <label for="in_lunchCount">Domácích obědů týdně</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_lunchCount" data-key="lunchCount" min="0" max="7" step="1" />
+                  <span class="input-unit">× / týd.</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_lunchYearlyPerOne">Roční úspora za 1 oběd/týd.</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_lunchYearlyPerOne" data-key="lunchYearlyPerOne" min="0" step="500" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-formula-hint" style="margin-top:12px;">
+              <span id="hintA">1 oběd týdně × 7 000 Kč/rok</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- B. Plavání a MultiSport -->
+        <article class="item-card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title-row">
+                  <span class="card-code savings">B</span>
+                  <h3 class="card-title">Plavání a MultiSport</h3>
+                </div>
+                <p class="card-desc">Porovnání běžného vstupného na bazén (130,01 Kč) oproti vlastním ročním nákladům na MultiSport kartu.</p>
+              </div>
+              <div id="boxB" class="card-result-box savings">
+                <span class="card-result-label">Čistá úspora</span>
+                <span id="resB" class="card-result-value">0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="inputs-grid cols-2">
+              <div class="field">
+                <label for="in_swimEntryPrice">Cena jednoho vstupu</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_swimEntryPrice" data-key="swimEntryPrice" min="0" step="0.01" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_swimPerWeek">Počet návštěv týdně</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_swimPerWeek" data-key="swimPerWeek" min="0" max="14" step="1" />
+                  <span class="input-unit">× / týd.</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_swimWeeks">Počet týdnů v roce</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_swimWeeks" data-key="swimWeeks" min="0" max="52" step="1" />
+                  <span class="input-unit">týdnů</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_multisportYearlyCost">Roční náklady na kartu</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_multisportYearlyCost" data-key="multisportYearlyCost" min="0" step="100" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-formula-hint" style="margin-top:12px;">
+              <span id="hintB">Hodnota vstupů − náklady na kartu</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- C & D. Cesty do práce na kole + Home office (Společná kontrola duplicit) -->
+        <article class="item-card commute-wrapper">
+          <div class="commute-shared-bar">
+            <div class="commute-shared-header">
+              <div class="commute-shared-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                Společné parametry dojíždění a ochrana proti dvojímu započtení (C + D)
+              </div>
+              <div id="daysMeter" class="days-meter">
+                Využito 0 z 5 pracovních dnů v týdnu
+              </div>
+            </div>
+
+            <div class="inputs-grid cols-2">
+              <div class="field">
+                <label for="in_commuteTripSaving">Úspora za 1 vynechanou cestu autem (tam a zpět)</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_commuteTripSaving" data-key="commuteTripSaving" min="0" step="10" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_maxWorkDaysPerWeek">Max. počet dojížděcích pracovních dnů v týdnu</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_maxWorkDaysPerWeek" data-key="maxWorkDaysPerWeek" min="1" max="7" step="1" />
+                  <span class="input-unit">dnů</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="commuteDuplicateAlert" class="alert-banner" role="status">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <span id="commuteDuplicateText">Upozornění: Součet dnů překročil limit týdne.</span>
+            </div>
+          </div>
+
+          <div class="commute-subcards">
+            <!-- C. Cesty do práce na kole -->
+            <div class="subcard">
+              <div>
+                <div class="card-top">
+                  <div>
+                    <div class="card-title-row">
+                      <span class="card-code savings">C</span>
+                      <h3 class="card-title">Cesty do práce na kole</h3>
+                    </div>
+                    <p class="card-desc">Náhrada jízdy autem během teplejších měsíců. Šetří pohonné hmoty i opotřebení vozu.</p>
+                  </div>
+                  <div class="card-result-box savings">
+                    <span class="card-result-label">Roční úspora</span>
+                    <span id="resC" class="card-result-value">0 Kč</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="inputs-grid cols-2">
+                  <div class="field">
+                    <label for="in_bikeDaysPerWeek">Jízd na kole týdně</label>
+                    <div class="input-wrap has-unit">
+                      <input type="number" id="in_bikeDaysPerWeek" data-key="bikeDaysPerWeek" min="0" max="7" step="1" />
+                      <span class="input-unit">dnů</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="in_bikeActiveWeeks">Aktivních týdnů v roce</label>
+                    <div class="input-wrap has-unit">
+                      <input type="number" id="in_bikeActiveWeeks" data-key="bikeActiveWeeks" min="0" max="52" step="1" />
+                      <span class="input-unit">týdnů</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-formula-hint" style="margin-top:12px;">
+                  <span id="hintC">Výpočet úspory za jízdy na kole</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- D. Home office -->
+            <div class="subcard">
+              <div>
+                <div class="card-top">
+                  <div>
+                    <div class="card-title-row">
+                      <span class="card-code savings">D</span>
+                      <h3 class="card-title">Home office</h3>
+                    </div>
+                    <p class="card-desc">Práce z domova bez nutnosti dojíždět. Započítávají se pouze dny nad rámec jízd na kole.</p>
+                  </div>
+                  <div class="card-result-box savings">
+                    <span class="card-result-label">Roční úspora</span>
+                    <span id="resD" class="card-result-value">0 Kč</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="inputs-grid cols-2">
+                  <div class="field">
+                    <label for="in_hoDaysPerWeek">Dnů home office týdně</label>
+                    <div class="input-wrap has-unit">
+                      <input type="number" id="in_hoDaysPerWeek" data-key="hoDaysPerWeek" min="0" max="7" step="1" />
+                      <span class="input-unit">dnů</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="in_hoActiveWeeks">Aktivních týdnů v roce</label>
+                    <div class="input-wrap has-unit">
+                      <input type="number" id="in_hoActiveWeeks" data-key="hoActiveWeeks" min="0" max="52" step="1" />
+                      <span class="input-unit">týdnů</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-formula-hint" style="margin-top:12px;">
+                  <span id="hintD">Výpočet úspory za práci z domova</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- E. Věci, které si nekoupím -->
+        <article class="item-card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title-row">
+                  <span class="card-code savings">E</span>
+                  <h3 class="card-title">Věci, které si nekoupím</h3>
+                </div>
+                <p class="card-desc">Vědomé omezení impulzivních nákupů, zbytečných drobností, kávy s sebou nebo nevyužívaných předplatných.</p>
+              </div>
+              <div class="card-result-box savings">
+                <span class="card-result-label">Roční úspora</span>
+                <span id="resE" class="card-result-value">0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="inputs-grid cols-2">
+              <div class="field">
+                <label for="in_unboughtMonthly">Měsíčně neutraceno</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_unboughtMonthly" data-key="unboughtMonthly" min="0" step="100" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_unboughtMonths">Počet měsíců v roce</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_unboughtMonths" data-key="unboughtMonths" min="0" max="12" step="1" />
+                  <span class="input-unit">měs.</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-formula-hint" style="margin-top:12px;">
+              <span id="hintE">Měsíční částka × počet měsíců</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- F. Nákupy z druhé ruky -->
+        <article class="item-card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title-row">
+                  <span class="card-code savings">F</span>
+                  <h3 class="card-title">Nákupy z druhé ruky</h3>
+                </div>
+                <p class="card-desc">Pořízení oblečení, knih či vybavení přes bazary a Vinted. Počítá se čistý cenový rozdíl oproti novému zboží.</p>
+              </div>
+              <div class="card-result-box savings">
+                <span class="card-result-label">Roční úspora</span>
+                <span id="resF" class="card-result-value">0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="inputs-grid cols-2">
+              <div class="field">
+                <label for="in_secondHandMonthlyDiff">Měsíční cenový rozdíl</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_secondHandMonthlyDiff" data-key="secondHandMonthlyDiff" min="0" step="100" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_secondHandMonths">Počet měsíců v roce</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_secondHandMonths" data-key="secondHandMonths" min="0" max="12" step="1" />
+                  <span class="input-unit">měs.</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-formula-hint" style="margin-top:12px;">
+              <span id="hintF">Průměrná úspora z rozdílu cen × měsíce</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEKCE 2: VEDLEJŠÍ PŘÍJMY (Položky G – H)
+         ===================================================================== -->
+    <section class="section-block" aria-labelledby="sec2-heading">
+      <div class="section-header">
+        <div>
+          <span class="section-badge income">Sekce 2 • Nové zdroje příjmů</span>
+          <h2 id="sec2-heading" class="section-title">Vedlejší příjmy a vlastní tvorba</h2>
+          <p class="section-subtitle">Čistý přivýdělek po odečtení nákladů na materiál, poplatky či propagaci.</p>
+        </div>
+        <div class="section-subtotal income">
+          Mezisoučet příjmů: <strong id="sectionIncomeTotal">0 Kč</strong>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <!-- G. Výroba drobností a prodej -->
+        <article class="item-card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title-row">
+                  <span class="card-code income">G</span>
+                  <h3 class="card-title">Výroba drobností a prodej</h3>
+                </div>
+                <p class="card-desc">Tvorba a prodej drobných výrobků, papírových přání, sezónních dekorací nebo vlastních kreativních produktů.</p>
+              </div>
+              <div class="card-result-box income">
+                <span class="card-result-label">Roční příjem</span>
+                <span id="resG" class="card-result-value">0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="inputs-grid cols-2">
+              <div class="field">
+                <label for="in_craftMonthlyProfit">Čistý měsíční zisk</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_craftMonthlyProfit" data-key="craftMonthlyProfit" min="0" step="100" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_craftActiveMonths">Aktivních měsíců v roce</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_craftActiveMonths" data-key="craftActiveMonths" min="0" max="12" step="1" />
+                  <span class="input-unit">měs.</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-formula-hint" style="margin-top:12px;">
+              <span id="hintG">Čistý měsíční zisk × počet aktivních měsíců</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- H. Vedení kurzů a online kurzy -->
+        <article class="item-card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title-row">
+                  <span class="card-code income">H</span>
+                  <h3 class="card-title">Vedení kurzů a online kurzy</h3>
+                </div>
+                <p class="card-desc">Pořádání výtvarných či praktických workshopů nebo prodej vlastních online kurzů a digitálních materiálů.</p>
+              </div>
+              <div class="card-result-box income">
+                <span class="card-result-label">Roční příjem</span>
+                <span id="resH" class="card-result-value">0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="inputs-grid cols-2">
+              <div class="field">
+                <label for="in_courseNetProfit">Čistý výdělek za 1 kurz / vlnu</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_courseNetProfit" data-key="courseNetProfit" min="0" step="500" />
+                  <span class="input-unit">Kč</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="in_courseCountPerYear">Počet kurzů / vln za rok</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="in_courseCountPerYear" data-key="courseCountPerYear" min="0" max="50" step="1" />
+                  <span class="input-unit">× / rok</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-formula-hint" style="margin-top:12px;">
+              <span id="hintH">Výdělek za kurz/vlnu × počet za rok</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEKCE 3: INVESTOVÁNÍ A SLOŽENÉ ÚROČENÍ (Položka I)
+         ===================================================================== -->
+    <section class="section-block" aria-labelledby="sec3-heading">
+      <div class="section-header">
+        <div>
+          <span class="section-badge invest">Sekce 3 • Zhodnocení kapitálu</span>
+          <h2 id="sec3-heading" class="section-title">Investování a složené úročení</h2>
+          <p class="section-subtitle">Kolik peněz navíc vám vydělají úroky, pokud část měsíčních úspor a přivýdělků pravidelně investujete.</p>
+        </div>
+        <div class="section-subtotal invest">
+          Výnos z úroků v roce 2027: <strong id="sectionInvestTotal">0 Kč</strong>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <article class="item-card" style="grid-column: 1 / -1;">
+          <div class="card-top">
+            <div>
+              <div class="card-title-row">
+                <span class="card-code invest">I</span>
+                <h3 class="card-title">Investování a zhodnocení (složené úročení)</h3>
+              </div>
+              <p class="card-desc">Pravidelné měsíční investování zvolené části z vašeho měsíčního přínosu (A–H) s měsíčním připisováním úroků. Zobrazuje jak výnos v roce 2027, tak dlouhodobý efekt složeného úročení.</p>
+            </div>
+            <div class="card-result-box invest">
+              <span class="card-result-label">Úroky za rok 2027</span>
+              <span id="resI" class="card-result-value">0 Kč</span>
+            </div>
+          </div>
+
+          <div class="inputs-grid cols-4">
+            <div class="field">
+              <label for="in_investSharePct">Investovaný podíl z přínosu</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="in_investSharePct" data-key="investSharePct" min="0" max="100" step="5" />
+                <span class="input-unit">%</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="in_investAnnualRate">Očekávaný roční výnos (p.a.)</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="in_investAnnualRate" data-key="investAnnualRate" min="0" max="30" step="0.5" />
+                <span class="input-unit">% p.a.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="in_investInitialDeposit">Počáteční jednorázový vklad</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="in_investInitialDeposit" data-key="investInitialDeposit" min="0" step="1000" />
+                <span class="input-unit">Kč</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="in_investYears">
+                <span>Investiční horizont</span>
+                <strong id="investYearsBadge" style="color:var(--amber-700);">1 rok</strong>
+              </label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="in_investYears" data-key="investYears" min="1" max="25" step="1" />
+                <span class="input-unit">let</span>
+              </div>
+              <input type="range" id="in_investYearsRange" min="1" max="25" step="1" value="1" aria-label="Investiční horizont v letech" />
+            </div>
+          </div>
+
+          <!-- Projekce složeného úročení na zvolený horizont -->
+          <div class="invest-projection-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:13px; font-weight:700; color:var(--text-primary);">
+                Dlouhodobá projekce složeného úročení za <span id="projYearsTitle">1 rok</span> (měsíční vklad <span id="projMonthlyDeposit" style="color:var(--amber-700);">0 Kč</span>)
+              </span>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#64748B;"></span>Vlastní vklady</span>
+                <span class="legend-item"><span class="legend-dot invest"></span>Zisk z úroků</span>
+              </div>
+            </div>
+
+            <div class="invest-stacked-bar" title="Poměr vlastních vkladů a složeného úročení">
+              <div id="projBarPrincipal" class="invest-seg-principal" style="width: 100%;"></div>
+              <div id="projBarInterest" class="invest-seg-interest" style="width: 0%;"></div>
+            </div>
+
+            <div class="invest-stats-row">
+              <div class="invest-stat">
+                <span class="invest-stat-label">Celkem vloženo z vlastní kapsy</span>
+                <span id="projTotalPrincipal" class="invest-stat-val">0 Kč</span>
+              </div>
+              <div class="invest-stat">
+                <span class="invest-stat-label">Čistý zisk z úroků (<span id="projInterestShare">0 %</span>)</span>
+                <span id="projTotalInterest" class="invest-stat-val interest">+0 Kč</span>
+              </div>
+              <div class="invest-stat" style="background:var(--amber-50); border-color:var(--amber-200);">
+                <span class="invest-stat-label" style="color:var(--amber-700);">Budoucí hodnota portfolia</span>
+                <span id="projFutureValue" class="invest-stat-val" style="color:var(--text-primary);">0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-formula-hint">
+            <span id="hintI">Měsíční vklad 0 Kč při 4 % p.a. • Do ročního přínosu 2027 se započítávají úroky získané v 1. roce</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. VÝSLEDNÝ FINANČNÍ DASHBOARD 2027
+         ===================================================================== -->
+    <section id="dashboard" class="dashboard-section" aria-labelledby="dash-heading">
+      <div class="section-header">
+        <div>
+          <span class="section-badge" style="background:#E2E8F0; color:#0F172A;">Finanční souhrn</span>
+          <h2 id="dash-heading" class="section-title">Výsledný finanční dashboard 2027</h2>
+          <p class="section-subtitle">Kompletní přehled vašeho potenciálu za celý rok 2027 včetně výnosu z investic, srovnání scénářů a největších tahounů.</p>
+        </div>
+      </div>
+
+      <!-- 4 hlavní KPI karty -->
+      <div class="kpi-grid">
+        <div class="kpi-card savings">
+          <span class="kpi-label">1. Celkem ušetřeno (A–F)</span>
+          <span id="kpiSavings" class="kpi-value">0 Kč</span>
+          <span id="kpiSavingsShare" class="kpi-sub">0 % z celkového přínosu</span>
+        </div>
+
+        <div class="kpi-card income">
+          <span class="kpi-label">2. Celkem vyděláno (G–H)</span>
+          <span id="kpiIncome" class="kpi-value">0 Kč</span>
+          <span id="kpiIncomeShare" class="kpi-sub">0 % z celkového přínosu</span>
+        </div>
+
+        <div class="kpi-card invest">
+          <span class="kpi-label">3. Výnos z investic (úroky 2027)</span>
+          <span id="kpiInvest" class="kpi-value">0 Kč</span>
+          <span id="kpiInvestShare" class="kpi-sub">0 % z celkového přínosu</span>
+        </div>
+
+        <div class="kpi-card highlight">
+          <span class="kpi-label">4. Celkový finanční přínos 2027</span>
+          <span id="kpiTotal" class="kpi-value">0 Kč</span>
+          <span id="kpiMonthlySub" class="kpi-sub">Měsíční průměr: 0 Kč</span>
+        </div>
+      </div>
+
+      <!-- Analytické panely -->
+      <div class="dashboard-panels">
+        <!-- Levý panel: Horizontální graf jednotlivých zdrojů -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Podíl jednotlivých zdrojů úspor, příjmů a úroků</h3>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot savings"></span>Úspory</span>
+              <span class="legend-item"><span class="legend-dot income"></span>Příjmy</span>
+              <span class="legend-item"><span class="legend-dot invest"></span>Úroky</span>
+            </div>
+          </div>
+          <div id="horizontalChart" class="bar-chart-list"></div>
+        </div>
+
+        <!-- Pravý sloupec: TOP 3 aktivity + Srovnání scénářů -->
+        <div class="right-panels-stack">
+          <!-- TOP 3 aktivity -->
+          <div class="panel-card">
+            <div class="panel-header" style="margin-bottom:12px;">
+              <h3 class="panel-title">TOP 3 aktivity s největším efektem</h3>
+            </div>
+            <div id="top3Container" class="top3-list"></div>
+          </div>
+
+          <!-- Srovnání pesimistického a optimistického scénáře -->
+          <div class="panel-card">
+            <div class="panel-header" style="margin-bottom:12px;">
+              <h3 class="panel-title">Srovnání scénářů 2027</h3>
+            </div>
+
+            <div class="comparison-bars">
+              <div class="comp-row">
+                <div class="comp-header">
+                  <span>Pesimistický scénář</span>
+                  <span id="compPessTotalLabel" style="font-variant-numeric: tabular-nums;">0 Kč</span>
+                </div>
+                <div class="comp-stacked-track" title="Zelená: Úspory, Modrá: Příjmy, Oranžová: Úroky 2027">
+                  <div id="compPessBarSavings" class="comp-seg-savings" style="width: 0%;"></div>
+                  <div id="compPessBarIncome" class="comp-seg-income" style="width: 0%;"></div>
+                  <div id="compPessBarInvest" class="comp-seg-invest" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="comp-row">
+                <div class="comp-header">
+                  <span>Optimistický scénář</span>
+                  <span id="compOptTotalLabel" style="font-variant-numeric: tabular-nums;">0 Kč</span>
+                </div>
+                <div class="comp-stacked-track" title="Zelená: Úspory, Modrá: Příjmy, Oranžová: Úroky 2027">
+                  <div id="compOptBarSavings" class="comp-seg-savings" style="width: 0%;"></div>
+                  <div id="compOptBarIncome" class="comp-seg-income" style="width: 0%;"></div>
+                  <div id="compOptBarInvest" class="comp-seg-invest" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <table class="comp-table" aria-label="Tabulka srovnání scénářů">
+              <thead>
+                <tr>
+                  <th>Kategorie</th>
+                  <th>Pesimistický</th>
+                  <th>Optimistický</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Skutečné úspory</td>
+                  <td id="tblPessSavings">0 Kč</td>
+                  <td id="tblOptSavings">0 Kč</td>
+                </tr>
+                <tr>
+                  <td>Vedlejší příjmy</td>
+                  <td id="tblPessIncome">0 Kč</td>
+                  <td id="tblOptIncome">0 Kč</td>
+                </tr>
+                <tr>
+                  <td>Výnos z úroků 2027</td>
+                  <td id="tblPessInvest">0 Kč</td>
+                  <td id="tblOptInvest">0 Kč</td>
+                </tr>
+                <tr>
+                  <td>Celkem za rok 2027</td>
+                  <td id="tblPessTotal">0 Kč</td>
+                  <td id="tblOptTotal">0 Kč</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--text-secondary);">
+              <span>Rozdíl mezi scénáři:</span>
+              <span id="compDiffBadge" class="diff-pill">+0 Kč</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      Všechna zadaná data jsou automaticky ukládána pouze lokálně ve vašem prohlížeči (localStorage).
+    </footer>
+  </div>
+
+  <!-- Toast zpráva -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. VÝCHOZÍ DATA SCÉNÁŘŮ A KONFIGURACE
+         ======================================================================== */
+      const STORAGE_KEY = 'personal_savings_calculator_2027_v1';
+
+      const DEFAULT_SCENARIOS = {
+        pessimistic: {
+          // A. Vaření obědů
+          lunchCount: 1,
+          lunchYearlyPerOne: 7000,
+          // B. Plavání a MultiSport
+          swimEntryPrice: 130.01,
+          swimPerWeek: 2,
+          swimWeeks: 40,
+          multisportYearlyCost: 7200,
+          // C & D. Cesty na kole + Home office
+          commuteTripSaving: 120,
+          maxWorkDaysPerWeek: 5,
+          bikeDaysPerWeek: 1,
+          bikeActiveWeeks: 25,
+          hoDaysPerWeek: 1,
+          hoActiveWeeks: 44,
+          // E. Věci, které si nekoupím
+          unboughtMonthly: 800,
+          unboughtMonths: 10,
+          // F. Nákupy z druhé ruky
+          secondHandMonthlyDiff: 500,
+          secondHandMonths: 10,
+          // G. Výroba drobností a prodej
+          craftMonthlyProfit: 500,
+          craftActiveMonths: 4,
+          // H. Vedení kurzů a online kurzy
+          courseNetProfit: 2500,
+          courseCountPerYear: 1,
+          // I. Investování a složené úročení
+          investSharePct: 50,
+          investAnnualRate: 4,
+          investInitialDeposit: 0,
+          investYears: 1
+        },
+        optimistic: {
+          // A. Vaření obědů
+          lunchCount: 3,
+          lunchYearlyPerOne: 7000,
+          // B. Plavání a MultiSport
+          swimEntryPrice: 130.01,
+          swimPerWeek: 2,
+          swimWeeks: 48,
+          multisportYearlyCost: 6000,
+          // C & D. Cesty na kole + Home office
+          commuteTripSaving: 120,
+          maxWorkDaysPerWeek: 5,
+          bikeDaysPerWeek: 3,
+          bikeActiveWeeks: 36,
+          hoDaysPerWeek: 2,
+          hoActiveWeeks: 48,
+          // E. Věci, které si nekoupím
+          unboughtMonthly: 2000,
+          unboughtMonths: 12,
+          // F. Nákupy z druhé ruky
+          secondHandMonthlyDiff: 1500,
+          secondHandMonths: 12,
+          // G. Výroba drobností a prodej
+          craftMonthlyProfit: 2500,
+          craftActiveMonths: 10,
+          // H. Vedení kurzů a online kurzy
+          courseNetProfit: 6000,
+          courseCountPerYear: 4,
+          // I. Investování a složené úročení
+          investSharePct: 80,
+          investAnnualRate: 7,
+          investInitialDeposit: 0,
+          investYears: 1
+        }
+      };
+
+      // Stav aplikace
+      let appState = {
+        activeScenario: 'pessimistic',
+        scenarios: {
+          pessimistic: { ...DEFAULT_SCENARIOS.pessimistic },
+          optimistic: { ...DEFAULT_SCENARIOS.optimistic }
+        }
+      };
+
+      /* ========================================================================
+         2. FORMÁTOVÁNÍ ČÍSEL PODLE ČESKÝCH ZVYKLOSTÍ
+         ======================================================================== */
+      const czkWholeFormatter = new Intl.NumberFormat('cs-CZ', {
+        maximumFractionDigits: 0
+      });
+
+      const czkDecimalFormatter = new Intl.NumberFormat('cs-CZ', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+
+      function formatCZK(value) {
+        if (!Number.isFinite(value)) return '0 Kč';
+        const rounded = Math.round(value);
+        return czkWholeFormatter.format(rounded) + ' Kč';
+      }
+
+      function formatExactNumber(value) {
+        if (!Number.isFinite(value)) return '0';
+        return czkDecimalFormatter.format(value);
+      }
+
+      /* ========================================================================
+         3. LOCALSTORAGE ULOŽENÍ A NAČTENÍ
+         ======================================================================== */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.activeScenario === 'pessimistic' || parsed.activeScenario === 'optimistic')) {
+            appState.activeScenario = parsed.activeScenario;
+          }
+          if (parsed && parsed.scenarios) {
+            ['pessimistic', 'optimistic'].forEach(function (sc) {
+              if (parsed.scenarios[sc]) {
+                Object.keys(DEFAULT_SCENARIOS[sc]).forEach(function (key) {
+                  const val = Number(parsed.scenarios[sc][key]);
+                  if (Number.isFinite(val) && val >= 0) {
+                    appState.scenarios[sc][key] = val;
+                  }
+                });
+              }
+            });
+          }
+        } catch (err) {
+          console.warn('Nepodařilo se načíst data z localStorage:', err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          console.warn('Nepodařilo se uložit data do localStorage:', err);
+        }
+      }
+
+      /* ========================================================================
+         4. VÝPOČETNÍ LOGIKA (VČETNĚ OCHRANY PROTI DUPLICITÁM C + D A ÚROČENÍ I)
+         ======================================================================== */
+      function simulateCompoundInterest(initialDeposit, monthlyContribution, annualRatePct, monthsCount) {
+        const monthlyRate = Math.max(0, annualRatePct) / 100 / 12;
+        let balance = Math.max(0, initialDeposit);
+        let totalPrincipal = Math.max(0, initialDeposit);
+
+        for (let m = 0; m < monthsCount; m++) {
+          // Pravidelný měsíční vklad na začátku měsíce + měsíční složené úročení
+          balance = (balance + Math.max(0, monthlyContribution)) * (1 + monthlyRate);
+          totalPrincipal += Math.max(0, monthlyContribution);
+        }
+
+        const totalInterest = Math.max(0, balance - totalPrincipal);
+        return {
+          futureValue: balance,
+          totalPrincipal: totalPrincipal,
+          totalInterest: totalInterest
+        };
+      }
+
+      function calculateScenario(data) {
+        // A. Vaření obědů
+        const valA = Math.max(0, data.lunchCount) * Math.max(0, data.lunchYearlyPerOne);
+
+        // B. Plavání a MultiSport
+        const swimGross = Math.max(0, data.swimEntryPrice) * Math.max(0, data.swimPerWeek) * Math.max(0, data.swimWeeks);
+        const valB = swimGross - Math.max(0, data.multisportYearlyCost);
+
+        // C & D. Cesty na kole + Home office s ochranou proti dvojímu započtení
+        const maxDays = Math.max(1, Math.min(7, Math.round(data.maxWorkDaysPerWeek || 5)));
+        const rawBikeDays = Math.max(0, data.bikeDaysPerWeek);
+        const rawHoDays = Math.max(0, data.hoDaysPerWeek);
+
+        // Kolo má prioritu v týdnu, zbytek do maxDays může pokrýt home office
+        const effectiveBikeDays = Math.min(rawBikeDays, maxDays);
+        const remainingDaysForHo = Math.max(0, maxDays - effectiveBikeDays);
+        const effectiveHoDays = Math.min(rawHoDays, remainingDaysForHo);
+
+        const isClamped = (rawBikeDays + rawHoDays) > maxDays;
+        const clampedDaysCount = Math.max(0, (rawBikeDays + rawHoDays) - maxDays);
+
+        const tripSaving = Math.max(0, data.commuteTripSaving);
+        const bikeWeeks = Math.max(0, Math.min(52, data.bikeActiveWeeks));
+        const hoWeeks = Math.max(0, Math.min(52, data.hoActiveWeeks));
+
+        const valC = effectiveBikeDays * bikeWeeks * tripSaving;
+        const valD = effectiveHoDays * hoWeeks * tripSaving;
+
+        // E. Věci, které si nekoupím
+        const valE = Math.max(0, data.unboughtMonthly) * Math.max(0, Math.min(12, data.unboughtMonths));
+
+        // F. Nákupy z druhé ruky
+        const valF = Math.max(0, data.secondHandMonthlyDiff) * Math.max(0, Math.min(12, data.secondHandMonths));
+
+        // G. Výroba drobností a prodej
+        const valG = Math.max(0, data.craftMonthlyProfit) * Math.max(0, Math.min(12, data.craftActiveMonths));
+
+        // H. Vedení kurzů a online kurzy
+        const valH = Math.max(0, data.courseNetProfit) * Math.max(0, data.courseCountPerYear);
+
+        const totalSavings = valA + valB + valC + valD + valE + valF;
+        const totalIncome = valG + valH;
+        const baseYearlyBenefit = totalSavings + totalIncome;
+        const baseMonthlyBenefit = baseYearlyBenefit / 12;
+
+        // I. Investování a složené úročení
+        const investSharePct = Math.max(0, Math.min(100, Number(data.investSharePct) || 0));
+        const investAnnualRate = Math.max(0, Number(data.investAnnualRate) || 0);
+        const investInitialDeposit = Math.max(0, Number(data.investInitialDeposit) || 0);
+        const investYears = Math.max(1, Math.min(25, Math.round(Number(data.investYears) || 1)));
+
+        const monthlyInvestedAmount = Math.max(0, baseMonthlyBenefit) * (investSharePct / 100);
+
+        // Výnos z úroků za první rok (12 měsíců roku 2027)
+        const sim2027 = simulateCompoundInterest(investInitialDeposit, monthlyInvestedAmount, investAnnualRate, 12);
+        const valI = sim2027.totalInterest;
+
+        // Dlouhodobá projekce na zvolený horizont (investYears * 12 měsíců)
+        const simHorizon = simulateCompoundInterest(
+          investInitialDeposit,
+          monthlyInvestedAmount,
+          investAnnualRate,
+          investYears * 12
+        );
+
+        const grandTotal = totalSavings + totalIncome + valI;
+        const monthlyAverage = grandTotal / 12;
+
+        const items = [
+          { id: 'A', name: 'A. Vaření obědů', shortName: 'Vaření obědů', type: 'savings', amount: valA },
+          { id: 'B', name: 'B. Plavání a MultiSport', shortName: 'Plavání a MultiSport', type: 'savings', amount: valB },
+          { id: 'C', name: 'C. Cesty do práce na kole', shortName: 'Cesty na kole', type: 'savings', amount: valC },
+          { id: 'D', name: 'D. Home office', shortName: 'Home office', type: 'savings', amount: valD },
+          { id: 'E', name: 'E. Věci, které si nekoupím', shortName: 'Věci, které si nekoupím', type: 'savings', amount: valE },
+          { id: 'F', name: 'F. Nákupy z druhé ruky', shortName: 'Nákupy z druhé ruky', type: 'savings', amount: valF },
+          { id: 'G', name: 'G. Výroba drobností a prodej', shortName: 'Výroba drobností', type: 'income', amount: valG },
+          { id: 'H', name: 'H. Vedení kurzů a online kurzy', shortName: 'Kurzy a online produkty', type: 'income', amount: valH },
+          { id: 'I', name: 'I. Výnos z investic (úroky 2027)', shortName: 'Výnos z investic (2027)', type: 'invest', amount: valI }
+        ];
+
+        return {
+          items: items,
+          byId: { A: valA, B: valB, C: valC, D: valD, E: valE, F: valF, G: valG, H: valH, I: valI },
+          swimGross: swimGross,
+          commute: {
+            maxDays: maxDays,
+            rawBikeDays: rawBikeDays,
+            rawHoDays: rawHoDays,
+            effectiveBikeDays: effectiveBikeDays,
+            effectiveHoDays: effectiveHoDays,
+            isClamped: isClamped,
+            clampedDaysCount: clampedDaysCount,
+            totalEffectiveDays: effectiveBikeDays + effectiveHoDays
+          },
+          invest: {
+            sharePct: investSharePct,
+            annualRate: investAnnualRate,
+            initialDeposit: investInitialDeposit,
+            years: investYears,
+            monthlyInvestedAmount: monthlyInvestedAmount,
+            interest2027: valI,
+            horizon: simHorizon
+          },
+          totalSavings: totalSavings,
+          totalIncome: totalIncome,
+          totalInvest: valI,
+          grandTotal: grandTotal,
+          monthlyAverage: monthlyAverage
+        };
+      }
+
+      /* ========================================================================
+         5. KONTROLA, ZDA BYL SCÉNÁŘ UPRAVEN OPROTI VÝCHOZÍM HODNOTÁM
+         ======================================================================== */
+      function isScenarioModified(scenarioKey) {
+        const current = appState.scenarios[scenarioKey];
+        const defaults = DEFAULT_SCENARIOS[scenarioKey];
+        return Object.keys(defaults).some(function (k) {
+          return Math.abs(Number(current[k]) - Number(defaults[k])) > 0.0001;
+        });
+      }
+
+      /* ========================================================================
+         6. RENDEROVÁNÍ UI A AKTUALIZACE DOM
+         ======================================================================== */
+      const inputs = document.querySelectorAll('input[data-key]');
+
+      function syncInputsFromState() {
+        const activeData = appState.scenarios[appState.activeScenario];
+        inputs.forEach(function (input) {
+          const key = input.getAttribute('data-key');
+          if (Object.prototype.hasOwnProperty.call(activeData, key)) {
+            if (document.activeElement !== input) {
+              input.value = activeData[key];
+            }
+          }
+        });
+        const rangeEl = document.getElementById('in_investYearsRange');
+        if (rangeEl) {
+          rangeEl.value = activeData.investYears;
+        }
+      }
+
+      function formatYearsCzech(years) {
+        if (years === 1) return '1 rok';
+        if (years >= 2 && years <= 4) return years + ' roky';
+        return years + ' let';
+      }
+
+      function renderAll() {
+        const scKey = appState.activeScenario;
+        const activeData = appState.scenarios[scKey];
+
+        // 1. Přepínač scénářů
+        document.querySelectorAll('.scenario-btn').forEach(function (btn) {
+          const isSelected = btn.getAttribute('data-scenario') === scKey;
+          btn.classList.toggle('active', isSelected);
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        });
+
+        // Stav úprav scénáře
+        const modified = isScenarioModified(scKey);
+        const badge = document.getElementById('scenarioStatusBadge');
+        const restoreBtn = document.getElementById('btnRestoreScenarioDefaults');
+        if (modified) {
+          badge.textContent = 'Upravený scénář';
+          badge.classList.add('is-modified');
+          restoreBtn.style.display = 'inline-flex';
+        } else {
+          badge.textContent = 'Výchozí hodnoty';
+          badge.classList.remove('is-modified');
+          restoreBtn.style.display = 'none';
+        }
+
+        // 2. Výpočty pro aktivní i oba scénáře (kvůli srovnání)
+        const pessResult = calculateScenario(appState.scenarios.pessimistic);
+        const optResult = calculateScenario(appState.scenarios.optimistic);
+        const activeResult = scKey === 'pessimistic' ? pessResult : optResult;
+
+        // 3. Aktualizace výsledků jednotlivých položek A–H
+        document.getElementById('resA').textContent = formatCZK(activeResult.byId.A);
+        document.getElementById('hintA').textContent =
+          formatExactNumber(activeData.lunchCount) + ' obědy/týd. × ' + formatCZK(activeData.lunchYearlyPerOne);
+
+        const resBEl = document.getElementById('resB');
+        const boxBEl = document.getElementById('boxB');
+        resBEl.textContent = formatCZK(activeResult.byId.B);
+        boxBEl.classList.toggle('negative', activeResult.byId.B < 0);
+        boxBEl.classList.toggle('savings', activeResult.byId.B >= 0);
+        document.getElementById('hintB').textContent =
+          'Vstupy ' + formatCZK(activeResult.swimGross) + ' − karta ' + formatCZK(activeData.multisportYearlyCost);
+
+        // C + D a ochrana proti dvojímu započtení
+        const cm = activeResult.commute;
+        const meterEl = document.getElementById('daysMeter');
+        meterEl.textContent = 'Využito ' + cm.totalEffectiveDays + ' z ' + cm.maxDays + ' pracovních dnů v týdnu';
+        meterEl.classList.toggle('is-full', cm.totalEffectiveDays === cm.maxDays && !cm.isClamped);
+        meterEl.classList.toggle('is-clamped', cm.isClamped);
+
+        const alertEl = document.getElementById('commuteDuplicateAlert');
+        const alertTextEl = document.getElementById('commuteDuplicateText');
+        if (cm.isClamped) {
+          alertEl.classList.add('visible');
+          alertTextEl.textContent =
+            'Ochrana proti dvojímu započtení: Součet kola (' + cm.rawBikeDays + ' dny) a home office (' + cm.rawHoDays +
+            ' dny) překročil limit ' + cm.maxDays + ' pracovních dnů v týdnu. Do výpočtu se započítává ' +
+            cm.effectiveBikeDays + ' dnů na kole a ' + cm.effectiveHoDays + ' dnů home office (aby se stejná cesta nepočítala dvakrát).';
+        } else {
+          alertEl.classList.remove('visible');
+        }
+
+        document.getElementById('resC').textContent = formatCZK(activeResult.byId.C);
+        document.getElementById('hintC').textContent =
+          cm.effectiveBikeDays + ' dnů/týd. × ' + activeData.bikeActiveWeeks + ' týdnů × ' + formatCZK(activeData.commuteTripSaving);
+
+        document.getElementById('resD').textContent = formatCZK(activeResult.byId.D);
+        document.getElementById('hintD').textContent =
+          cm.effectiveHoDays + ' dnů/týd. × ' + activeData.hoActiveWeeks + ' týdnů × ' + formatCZK(activeData.commuteTripSaving);
+
+        // E
+        document.getElementById('resE').textContent = formatCZK(activeResult.byId.E);
+        document.getElementById('hintE').textContent =
+          formatCZK(activeData.unboughtMonthly) + ' × ' + activeData.unboughtMonths + ' měsíců';
+
+        // F
+        document.getElementById('resF').textContent = formatCZK(activeResult.byId.F);
+        document.getElementById('hintF').textContent =
+          formatCZK(activeData.secondHandMonthlyDiff) + ' × ' + activeData.secondHandMonths + ' měsíců';
+
+        // G
+        document.getElementById('resG').textContent = formatCZK(activeResult.byId.G);
+        document.getElementById('hintG').textContent =
+          formatCZK(activeData.craftMonthlyProfit) + ' × ' + activeData.craftActiveMonths + ' měsíců';
+
+        // H
+        document.getElementById('resH').textContent = formatCZK(activeResult.byId.H);
+        document.getElementById('hintH').textContent =
+          formatCZK(activeData.courseNetProfit) + ' × ' + activeData.courseCountPerYear + '× za rok';
+
+        // I. Investování a složené úročení
+        const inv = activeResult.invest;
+        document.getElementById('resI').textContent = formatCZK(inv.interest2027);
+        document.getElementById('sectionInvestTotal').textContent = formatCZK(inv.interest2027);
+        document.getElementById('investYearsBadge').textContent = formatYearsCzech(inv.years);
+        document.getElementById('projYearsTitle').textContent = formatYearsCzech(inv.years);
+        document.getElementById('projMonthlyDeposit').textContent = formatCZK(inv.monthlyInvestedAmount);
+
+        document.getElementById('projTotalPrincipal').textContent = formatCZK(inv.horizon.totalPrincipal);
+        document.getElementById('projTotalInterest').textContent = '+' + formatCZK(inv.horizon.totalInterest);
+        document.getElementById('projFutureValue').textContent = formatCZK(inv.horizon.futureValue);
+
+        const fv = inv.horizon.futureValue;
+        const principalPct = fv > 0 ? Math.min(100, Math.max(0, (inv.horizon.totalPrincipal / fv) * 100)) : 100;
+        const interestPct = fv > 0 ? Math.max(0, 100 - principalPct) : 0;
+
+        document.getElementById('projBarPrincipal').style.width = principalPct.toFixed(1) + '%';
+        document.getElementById('projBarInterest').style.width = interestPct.toFixed(1) + '%';
+        document.getElementById('projInterestShare').textContent = Math.round(interestPct) + ' % z portfolia';
+
+        document.getElementById('hintI').textContent =
+          'Investováno ' + formatExactNumber(inv.sharePct) + ' % (' + formatCZK(inv.monthlyInvestedAmount) + '/měs.) při ' +
+          formatExactNumber(inv.annualRate) + ' % p.a. • Úroky v roce 2027 jsou započteny do celkového přínosu';
+
+        // 4. Mezisoučty sekcí a sticky lišta
+        document.getElementById('sectionSavingsTotal').textContent = formatCZK(activeResult.totalSavings);
+        document.getElementById('sectionIncomeTotal').textContent = formatCZK(activeResult.totalIncome);
+
+        document.getElementById('stickySavings').textContent = formatCZK(activeResult.totalSavings);
+        document.getElementById('stickyIncome').textContent = formatCZK(activeResult.totalIncome);
+        document.getElementById('stickyInvest').textContent = formatCZK(activeResult.totalInvest);
+        document.getElementById('stickyTotal').textContent = formatCZK(activeResult.grandTotal);
+
+        // 5. KPI karty v dashboardu
+        document.getElementById('kpiSavings').textContent = formatCZK(activeResult.totalSavings);
+        document.getElementById('kpiIncome').textContent = formatCZK(activeResult.totalIncome);
+        document.getElementById('kpiInvest').textContent = formatCZK(activeResult.totalInvest);
+        document.getElementById('kpiTotal').textContent = formatCZK(activeResult.grandTotal);
+
+        const positiveBase = activeResult.items.reduce(function (acc, item) {
+          return acc + Math.max(0, item.amount);
+        }, 0);
+
+        const savingsPct = positiveBase > 0 ? Math.round((Math.max(0, activeResult.totalSavings) / positiveBase) * 100) : 0;
+        const incomePct = positiveBase > 0 ? Math.round((Math.max(0, activeResult.totalIncome) / positiveBase) * 100) : 0;
+        const investPct = positiveBase > 0 ? Math.max(0, 100 - savingsPct - incomePct) : 0;
+
+        document.getElementById('kpiSavingsShare').textContent = savingsPct + ' % z celkového přínosu';
+        document.getElementById('kpiIncomeShare').textContent = incomePct + ' % z celkového přínosu';
+        document.getElementById('kpiInvestShare').textContent = investPct + ' % z celkového přínosu';
+        document.getElementById('kpiMonthlySub').textContent =
+          'Měsíční průměr: ' + formatCZK(activeResult.monthlyAverage) +
+          ' (' + (scKey === 'pessimistic' ? 'Pesimistický' : 'Optimistický') + ')';
+
+        // 6. Horizontální pruhový graf všech 9 zdrojů
+        renderHorizontalChart(activeResult.items, positiveBase);
+
+        // 7. TOP 3 aktivity
+        renderTop3(activeResult.items);
+
+        // 8. Srovnání scénářů (Pesimistický vs. Optimistický)
+        renderScenarioComparison(pessResult, optResult);
+      }
+
+      function renderHorizontalChart(items, positiveBase) {
+        const container = document.getElementById('horizontalChart');
+        const sorted = items.slice().sort(function (a, b) {
+          return b.amount - a.amount;
+        });
+
+        const maxVal = sorted.reduce(function (m, item) {
+          return Math.max(m, Math.abs(item.amount));
+        }, 0);
+
+        container.innerHTML = sorted.map(function (item) {
+          const share = positiveBase > 0 && item.amount > 0 ? ((item.amount / positiveBase) * 100) : 0;
+          const widthPct = maxVal > 0 ? Math.max(0, (Math.abs(item.amount) / maxVal) * 100) : 0;
+          const fillClass = item.amount < 0 ? 'negative' : item.type;
+          const tagText = item.type === 'savings' ? 'Úspora' : (item.type === 'income' ? 'Příjem' : 'Úroky');
+
+          return (
+            '<div class="bar-row">' +
+              '<div class="bar-row-meta">' +
+                '<span class="bar-row-name">' +
+                  escapeHtml(item.name) +
+                  '<span class="bar-row-tag ' + item.type + '">' + tagText + '</span>' +
+                '</span>' +
+                '<span class="bar-row-values">' +
+                  formatCZK(item.amount) +
+                  '<span class="bar-row-pct">(' + share.toFixed(1).replace('.', ',') + ' %)</span>' +
+                '</span>' +
+              '</div>' +
+              '<div class="bar-track">' +
+                '<div class="bar-fill ' + fillClass + '" style="width:' + widthPct.toFixed(1) + '%;"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderTop3(items) {
+        const container = document.getElementById('top3Container');
+        const top3 = items
+          .slice()
+          .filter(function (i) { return i.amount > 0; })
+          .sort(function (a, b) { return b.amount - a.amount; })
+          .slice(0, 3);
+
+        if (top3.length === 0) {
+          container.innerHTML = '<p style="margin:0; font-size:13px; color:var(--text-muted);">Zatím nejsou zadány žádné kladné úspory ani příjmy.</p>';
+          return;
+        }
+
+        container.innerHTML = top3.map(function (item, idx) {
+          const colorStyle =
+            item.type === 'savings'
+              ? 'color:var(--emerald-700);'
+              : (item.type === 'income' ? 'color:var(--indigo-700);' : 'color:var(--amber-700);');
+          return (
+            '<div class="top3-item">' +
+              '<div class="top3-left">' +
+                '<span class="top3-rank">' + (idx + 1) + '</span>' +
+                '<span class="top3-name">' + escapeHtml(item.shortName) + '</span>' +
+              '</div>' +
+              '<span class="top3-amount" style="' + colorStyle + '">' + formatCZK(item.amount) + '</span>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderScenarioComparison(pess, opt) {
+        document.getElementById('compPessTotalLabel').textContent = formatCZK(pess.grandTotal);
+        document.getElementById('compOptTotalLabel').textContent = formatCZK(opt.grandTotal);
+
+        const maxTotal = Math.max(pess.grandTotal, opt.grandTotal, 1);
+
+        const pessSavW = Math.max(0, (pess.totalSavings / maxTotal) * 100);
+        const pessIncW = Math.max(0, (pess.totalIncome / maxTotal) * 100);
+        const pessInvW = Math.max(0, (pess.totalInvest / maxTotal) * 100);
+        document.getElementById('compPessBarSavings').style.width = pessSavW.toFixed(1) + '%';
+        document.getElementById('compPessBarIncome').style.width = pessIncW.toFixed(1) + '%';
+        document.getElementById('compPessBarInvest').style.width = pessInvW.toFixed(1) + '%';
+
+        const optSavW = Math.max(0, (opt.totalSavings / maxTotal) * 100);
+        const optIncW = Math.max(0, (opt.totalIncome / maxTotal) * 100);
+        const optInvW = Math.max(0, (opt.totalInvest / maxTotal) * 100);
+        document.getElementById('compOptBarSavings').style.width = optSavW.toFixed(1) + '%';
+        document.getElementById('compOptBarIncome').style.width = optIncW.toFixed(1) + '%';
+        document.getElementById('compOptBarInvest').style.width = optInvW.toFixed(1) + '%';
+
+        document.getElementById('tblPessSavings').textContent = formatCZK(pess.totalSavings);
+        document.getElementById('tblOptSavings').textContent = formatCZK(opt.totalSavings);
+        document.getElementById('tblPessIncome').textContent = formatCZK(pess.totalIncome);
+        document.getElementById('tblOptIncome').textContent = formatCZK(opt.totalIncome);
+        document.getElementById('tblPessInvest').textContent = formatCZK(pess.totalInvest);
+        document.getElementById('tblOptInvest').textContent = formatCZK(opt.totalInvest);
+        document.getElementById('tblPessTotal').textContent = formatCZK(pess.grandTotal);
+        document.getElementById('tblOptTotal').textContent = formatCZK(opt.grandTotal);
+
+        const diff = opt.grandTotal - pess.grandTotal;
+        const diffEl = document.getElementById('compDiffBadge');
+        diffEl.textContent = (diff >= 0 ? '+' : '') + formatCZK(diff);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ========================================================================
+         7. TOAST NOTIFIKACE A UDÁLOSTI
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(message) {
+        const toastEl = document.getElementById('toast');
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      // Přepínání scénářů
+      document.querySelectorAll('.scenario-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const nextScenario = btn.getAttribute('data-scenario');
+          if (nextScenario && nextScenario !== appState.activeScenario) {
+            appState.activeScenario = nextScenario;
+            saveState();
+            syncInputsFromState();
+            renderAll();
+            showToast(
+              nextScenario === 'pessimistic'
+                ? 'Přepnuto na Pesimistický scénář'
+                : 'Přepnuto na Optimistický scénář'
+            );
+          }
+        });
+      });
+
+      // Změna libovolného vstupního pole (okamžitý přepočet)
+      inputs.forEach(function (input) {
+        input.addEventListener('input', function () {
+          const key = input.getAttribute('data-key');
+          let rawVal = parseFloat(input.value);
+          if (!Number.isFinite(rawVal) || rawVal < 0) {
+            rawVal = 0;
+          }
+
+          // Ošetření horních limitů u týdnů a dnů
+          if (input.hasAttribute('max')) {
+            const maxAttr = parseFloat(input.getAttribute('max'));
+            if (Number.isFinite(maxAttr) && rawVal > maxAttr) {
+              rawVal = maxAttr;
+              input.value = rawVal;
+            }
+          }
+
+          appState.scenarios[appState.activeScenario][key] = rawVal;
+          if (key === 'investYears') {
+            const rangeEl = document.getElementById('in_investYearsRange');
+            if (rangeEl) rangeEl.value = rawVal;
+          }
+          saveState();
+          renderAll();
+        });
+
+        // Při opuštění prázdného pole doplníme 0 pro čistý stav
+        input.addEventListener('blur', function () {
+          if (input.value === '') {
+            input.value = '0';
+          }
+        });
+      });
+
+      // Synchronizace posuvníku investičního horizontu s číselným polem
+      const investYearsRange = document.getElementById('in_investYearsRange');
+      if (investYearsRange) {
+        investYearsRange.addEventListener('input', function () {
+          const val = Math.max(1, Math.min(25, parseInt(investYearsRange.value, 10) || 1));
+          appState.scenarios[appState.activeScenario].investYears = val;
+          const numInput = document.getElementById('in_investYears');
+          if (numInput) numInput.value = val;
+          saveState();
+          renderAll();
+        });
+      }
+
+      // Obnovení výchozích hodnot aktuálně zvoleného scénáře
+      document.getElementById('btnRestoreScenarioDefaults').addEventListener('click', function () {
+        const sc = appState.activeScenario;
+        appState.scenarios[sc] = { ...DEFAULT_SCENARIOS[sc] };
+        saveState();
+        syncInputsFromState();
+        renderAll();
+        showToast('Výchozí hodnoty aktuálního scénáře byly obnoveny.');
+      });
+
+      // Resetovat vše (zobrazení potvrzovací lišty bez window.confirm)
+      const resetConfirmBar = document.getElementById('resetConfirmBar');
+      document.getElementById('btnAskResetAll').addEventListener('click', function () {
+        resetConfirmBar.classList.add('visible');
+      });
+
+      document.getElementById('btnCancelResetAll').addEventListener('click', function () {
+        resetConfirmBar.classList.remove('visible');
+      });
+
+      document.getElementById('btnConfirmResetAll').addEventListener('click', function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        appState = {
+          activeScenario: 'pessimistic',
+          scenarios: {
+            pessimistic: { ...DEFAULT_SCENARIOS.pessimistic },
+            optimistic: { ...DEFAULT_SCENARIOS.optimistic }
+          }
+        };
+        resetConfirmBar.classList.remove('visible');
+        syncInputsFromState();
+        renderAll();
+        showToast('Všechna data byla resetována na výchozí hodnoty.');
+      });
+
+      // Tisk / PDF
+      document.getElementById('btnPrint').addEventListener('click', function () {
+        window.print();
+      });
+
+      /* ========================================================================
+         8. INICIALIZACE APLIKACE
+         ======================================================================== */
+      loadState();
+      syncInputsFromState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
